@@ -2,28 +2,51 @@ package server
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"strconv"
 	"time"
 
+	"github.com/go-playground/validator/v10"
 	_ "github.com/joho/godotenv/autoload"
 
+	"backend/internal/config"
 	"backend/internal/database"
+	"backend/internal/handlers"
+	"backend/internal/store"
 )
 
 type Server struct {
-	port int
-
-	db database.Service
+	port        int
+	db          database.Service
+	AuthHandler handlers.Handler
 }
 
 func NewServer() *http.Server {
-	port, _ := strconv.Atoi(os.Getenv("PORT"))
-	NewServer := &Server{
-		port: port,
+	port := config.Load().PORT
+	portInt, err := strconv.Atoi(port)
+	//Initializing the database
+	db := database.New()
+	// Getting Queries from Sqlc
+	repo := store.New(db.GetDB())
+	//Initializing Logger
+	logger := log.New(os.Stdout, "⚡ ", log.Default().Flags())
+	//Initializing Validator for input params
+	validate := validator.New(validator.WithRequiredStructEnabled())
 
-		db: database.New(),
+	if err != nil {
+		log.Fatal("port not found")
+	}
+	//Creating handler for auth
+	authHandler := handlers.NewHandler(logger, validate, &handlers.Service{
+		Repo:     repo,
+		ConnPool: db.GetDB(),
+	})
+	NewServer := &Server{
+		port:        portInt,
+		db:          database.New(),
+		AuthHandler: *authHandler,
 	}
 
 	// Declare Server config

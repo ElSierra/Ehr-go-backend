@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"backend/internal/config"
 	"backend/internal/server"
 )
 
@@ -41,6 +42,7 @@ func main() {
 
 	server := server.NewServer()
 
+	fmt.Println("⚡Running on Port",config.Load().PORT)
 	// Create a done channel to signal when the shutdown is complete
 	done := make(chan bool, 1)
 
@@ -48,6 +50,7 @@ func main() {
 	go gracefulShutdown(server, done)
 
 	err := server.ListenAndServe()
+
 	if err != nil && err != http.ErrServerClosed {
 		panic(fmt.Sprintf("http server error: %s", err))
 	}
