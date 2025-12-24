@@ -26,7 +26,7 @@ docker-down:
 	@docker compose down
 goose-migrate:
 	@echo "Running DB migrations..."
-	@goose -dir ./sql/schema postgres "host=172.25.19.62 port=${DB_PORT} user=${DB_USERNAME} password=${DB_PASSWORD} dbname=${DB_DATABASE} sslmode=disable" up
+	@goose -dir ./sql/schema postgres "host=localhost port=${DB_PORT} user=${DB_USERNAME} password=${DB_PASSWORD} dbname=${DB_DATABASE} sslmode=disable" up
 # Test the application
 test:
 	@echo "Testing..."

@@ -24,7 +24,19 @@ func (s *Server) RegisterRoutes() http.Handler {
 	r.Post("/auth/register", s.AuthHandler.RegisterUser)
 
 	r.Post("/auth/login", s.AuthHandler.LoginUser)
+	r.Group(func(r chi.Router) {
+		r.Use(s.AuthMiddleware.Authenticate)
+		r.Use(s.AuthMiddleware.RequireAuth)
+		r.Get("/auth/me", s.AuthHandler.GetMe)
+		r.Get("/audit-logs",s.AuthHandler.GetAuditLog)
+		r.Post("/patients", s.AuthMiddleware.RequirePermission("patients:create")(s.PatientHandler.CreatePatient))
+		r.Get("/patients", s.AuthMiddleware.RequirePermission("patients:view")(s.PatientHandler.GetAllPatients))
+		r.Get("/patients/{id}", s.AuthMiddleware.RequirePermission("patients:view")(s.PatientHandler.GetSinglePatient))
+		r.Post("/encounters", s.AuthMiddleware.RequirePermission("encounters:create")(s.PatientHandler.CreateEncounter))
+		r.Post("/prescriptions", s.AuthMiddleware.RequirePermission("prescription:create")(s.PatientHandler.CreatePrescription))
+		r.Get("/patients/{id}/records", s.AuthMiddleware.RequirePermission("patients:view")(s.PatientHandler.GetEncounterPrescriptions))
 
+	})
 	r.Get("/health", s.healthHandler)
 
 	return r

@@ -108,15 +108,17 @@ type AuditLog struct {
 	Timestamp  time.Time
 	CreatedAt  sql.NullTime
 	UpdatedAt  sql.NullTime
+	CreatedBy  uuid.UUID
 }
 
 type Encounter struct {
-	ID          uuid.UUID
-	PatientID   uuid.UUID
-	Notes       sql.NullString
-	CreatedAt   sql.NullTime
-	UpdatedAt   sql.NullTime
-	ClinicianID uuid.NullUUID
+	ID            uuid.UUID
+	PatientID     uuid.UUID
+	Notes         sql.NullString
+	CreatedAt     sql.NullTime
+	UpdatedAt     sql.NullTime
+	ClinicianID   uuid.NullUUID
+	ClinicianRole NullUserRole
 }
 
 type Patient struct {

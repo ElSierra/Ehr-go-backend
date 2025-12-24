@@ -4,6 +4,7 @@ import (
 	"backend/internal/permission"
 	"errors"
 
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -14,7 +15,7 @@ type password struct {
 
 
 type User struct {
-	ID           string   `json:"id"`
+	ID           uuid.UUID   `json:"id"`
 	Email        string   `json:"email"`
 	Role         permission.Role     `json:"role"`
 	PasswordHash password `json:"-"`

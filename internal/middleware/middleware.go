@@ -36,7 +36,7 @@ func GetUser(r *http.Request) *auth.Claims {
 	return user
 }
 
-func (am *AuthMiddleware) Authenticate(next http.HandlerFunc) http.HandlerFunc {
+func (am *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Vary", "authorization")
 		authHeader := r.Header.Get("Authorization")
@@ -63,7 +63,7 @@ func (am *AuthMiddleware) Authenticate(next http.HandlerFunc) http.HandlerFunc {
 		next.ServeHTTP(w, r)
 	})
 }
-func (um *AuthMiddleware) RequireAuth(next http.HandlerFunc) http.HandlerFunc {
+func (um *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
 			user := GetUser(r)
@@ -78,8 +78,8 @@ func (um *AuthMiddleware) RequireAuth(next http.HandlerFunc) http.HandlerFunc {
 	)
 }
 
-func RequirePermission(perm string) func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
+func (um *AuthMiddleware) RequirePermission(perm string) func(http.HandlerFunc) http.HandlerFunc {
+	return func(next http.HandlerFunc) http.HandlerFunc {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			user := GetUser(r)
 			role := user.Role

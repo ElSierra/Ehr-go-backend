@@ -12,8 +12,8 @@ import (
 )
 
 const createAuditLog = `-- name: CreateAuditLog :exec
-INSERT INTO audit_logs (user_role, action, entity_type, entity_id)
-VALUES ($1, $2, $3, $4)
+INSERT INTO audit_logs (user_role, action, entity_type, entity_id, created_by)
+VALUES ($1, $2, $3, $4, $5)
 `
 
 type CreateAuditLogParams struct {
@@ -21,6 +21,7 @@ type CreateAuditLogParams struct {
 	Action     string
 	EntityType string
 	EntityID   uuid.UUID
+	CreatedBy  uuid.UUID
 }
 
 func (q *Queries) CreateAuditLog(ctx context.Context, arg CreateAuditLogParams) error {
@@ -29,6 +30,7 @@ func (q *Queries) CreateAuditLog(ctx context.Context, arg CreateAuditLogParams) 
 		arg.Action,
 		arg.EntityType,
 		arg.EntityID,
+		arg.CreatedBy,
 	)
 	return err
 }

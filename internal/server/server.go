@@ -14,13 +14,16 @@ import (
 	"backend/internal/config"
 	"backend/internal/database"
 	"backend/internal/handlers"
+	"backend/internal/middleware"
 	"backend/internal/store"
 )
 
 type Server struct {
-	port        int
-	db          database.Service
-	AuthHandler handlers.Handler
+	port           int
+	db             database.Service
+	AuthHandler    handlers.Handler
+	AuthMiddleware middleware.AuthMiddleware
+	PatientHandler handlers.Handler
 }
 
 func NewServer() *http.Server {
@@ -43,10 +46,18 @@ func NewServer() *http.Server {
 		Repo:     repo,
 		ConnPool: db.GetDB(),
 	})
+	patientHandler := handlers.NewHandler(logger, validate, &handlers.Service{
+		Repo:     repo,
+		ConnPool: db.GetDB(),
+	})
 	NewServer := &Server{
-		port:        portInt,
-		db:          database.New(),
-		AuthHandler: *authHandler,
+		port:           portInt,
+		db:             database.New(),
+		AuthHandler:    *authHandler,
+		PatientHandler: *patientHandler,
+		AuthMiddleware: middleware.AuthMiddleware{
+			User: middleware.Anon.User,
+		},
 	}
 
 	// Declare Server config
