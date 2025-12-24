@@ -24,7 +24,6 @@ database
 .idea
 
 # .env file
-.env
 
 # Project build
 main
